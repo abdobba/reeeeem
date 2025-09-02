@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    
+
+    <script>
+        // زر واتساب متحرك - JavaScript خالص
+(function() {
+    'use strict';
+
+    // إعدادات الزر
+    const config = {
+        phoneNumber: '966538884625', // رقم الواتساب
+        message: 'أريد الاستفسار عن', // الرسالة الافتراضية
+        position: 'bottom-right', // الموضع: 'bottom-right', 'bottom-left', 'top-right', 'top-left'
+        tooltipText: 'تحدث معنا على الواتساب',
+        showTooltip: true,
+        enablePulse: true,
+        size: 60 // حجم الزر بالبكسل
+    };
+
+    // إنشاء أنماط CSS
+    function createStyles() {
+        // التحقق من وجود الأنماط مسبقاً لتجنب التكرار
+        if (document.getElementById('wa-button-styles')) {
+            return;
+        }
+
+        const style = document.createElement('style');
+        style.id = 'wa-button-styles';
+        style.textContent = `
+            /* حاوي الزر الرئيسية */
+            .wa-container {
+                position: fixed;
+                z-index: 9999;
+                transition: all 0.3s ease;
+            }
+
+            .wa-container.bottom-right {
+                bottom: 20px;
+                right: 20px;
+            }
+
+            .wa-container.bottom-left {
+                bottom: 20px;
+                left: 20px;
+            }
+
+            .wa-container.top-right {
+                top: 20px;
+                right: 20px;
+            }
+
+            .wa-container.top-left {
+                top: 20px;
+                left: 20px;
+            }
+
+            /* الزر الأساسي */
+            .wa-button {
+                width: ${config.size}px;
+                height: ${config.size}px;
+                background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                box-shadow: 0 4px 20px rgba(37, 211, 102, 0.4);
+                cursor: pointer;
+                text-decoration: none;
+                transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                position: relative;
+                overflow: hidden;
+                border: none;
+            }
+
+            /* تأثير النقر */
+            .wa-button::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+                border-radius: 50%;
+                transform: scale(0);
+                transition: transform 0.4s ease;
+            }
+
+            .wa-button:hover::before {
+                transform: scale(1);
+            }
+
+            /* تأثيرات التحويم */
+            .wa-button:hover {
+                transform: translateY(-4px) scale(1.05);
+                box-shadow: 0 8px 30px rgba(37, 211, 102, 0.6);
+                background: linear-gradient(135deg, #128C7E 0%, #075E54 100%);
+            }
+
+            .wa-button:active {
+                transform: translateY(-2px) scale(0.98);
+            }
+
+            /* أيقونة الواتساب */
+            .wa-icon {
+                width: 32px;
+                height: 32px;
+                fill: white;
+                transition: all 0.3s ease;
+                position: relative;
+                z-index: 2;
+                filter: drop-shadow(0 1px 2px rgba(0,0,0,0.2));
+            }
+
+            .wa-button:hover .wa-icon {
+                transform: rotate(15deg) scale(1.1);
+            }
+
+            /* تأثير النبضة */
+            .wa-pulse {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                width: ${config.size}px;
+                height: ${config.size}px;
+                background: rgba(37, 211, 102, 0.8);
+                border-radius: 50%;
+                transform: translate(-50%, -50%);
+                animation: wa-pulse-animation 2s infinite;
+                z-index: -1;
+            }
+
+            @keyframes wa-pulse-animation {
+                0% {
+                    transform: translate(-50%, -50%) scale(1);
+                    opacity: 0.8;
+                }
+                50% {
+                    transform: translate(-50%, -50%) scale(1.3);
+                    opacity: 0.4;
+                }
+                100% {
+                    transform: translate(-50%, -50%) scale(1.6);
+                    opacity: 0;
+                }
+            }
+
+            /* نافذة الأدوات (Tooltip) */
+            .wa-tooltip {
+                position: absolute;
+                background: #2d3748;
+                color: white;
+                padding: 10px 15px;
+                border-radius: 8px;
+                font-size: 14px;
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                white-space: nowrap;
+                opacity: 0;
+                visibility: hidden;
+                transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+                pointer-events: none;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+                z-index: 1000;
+            }
+
+            /* مواضع نافذة الأدوات */
+            .wa-container.bottom-right .wa-tooltip {
+                right: 70px;
+                bottom: 50%;
+                transform: translateY(50%);
+            }
+
+            .wa-container.bottom-left .wa-tooltip {
+                left: 70px;
+                bottom: 50%;
+                transform: translateY(50%);
+            }
+
+            .wa-container.top-right .wa-tooltip {
+                right: 70px;
+                top: 50%;
+                transform: translateY(-50%);
+            }
+
+            .wa-container.top-left .wa-tooltip {
+                left: 70px;
+                top: 50%;
+                transform: translateY(-50%);
+            }
+
+            /* أسهم نافذة الأدوات */
+            .wa-tooltip::after {
+                content: '';
+                position: absolute;
+                border: 6px solid transparent;
+            }
+
+            .wa-container.bottom-right .wa-tooltip::after,
+            .wa-container.top-right .wa-tooltip::after {
+                left: 100%;
+                top: 50%;
+                transform: translateY(-50%);
+                border-left-color: #2d3748;
+            }
+
+            .wa-container.bottom-left .wa-tooltip::after,
+            .wa-container.top-left .wa-tooltip::after {
+                right: 100%;
+                top: 50%;
+                transform: translateY(-50%);
+                border-right-color: #2d3748;
+            }
+
+            /* إظهار نافذة الأدوات عند التحويم */
+            .wa-container:hover .wa-tooltip {
+                opacity: 1;
+                visibility: visible;
+            }
+
+            .wa-container.bottom-right:hover .wa-tooltip,
+            .wa-container.top-right:hover .wa-tooltip {
+                transform: translateY(-50%) translateX(-10px);
+            }
+
+            .wa-container.bottom-left:hover .wa-tooltip,
+            .wa-container.top-left:hover .wa-tooltip {
+                transform: translateY(-50%) translateX(10px);
+            }
+
+            /* تجاوبية للشاشات الصغيرة */
+            @media (max-width: 768px) {
+                .wa-container {
+                    bottom: 15px !important;
+                    right: 15px !important;
+                    left: auto !important;
+                    top: auto !important;
+                }
+                
+                .wa-tooltip {
+                    display: none !important;
+                }
+                
+                .wa-button {
+                    width: 50px;
+                    height: 50px;
+                }
+                
+                .wa-icon {
+                    width: 28px;
+                    height: 28px;
+                }
+                
+                .wa-pulse {
+                    width: 50px;
+                    height: 50px;
+                }
+            }
+        `;
+        
+        document.head.appendChild(style);
+    }
+
+    // أيقونة الواتساب SVG
+    function getWhatsAppIcon() {
+        return `
+            <svg class="wa-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.890-5.335 11.893-11.893A11.821 11.821 0 0020.465 3.63"/>
+            </svg>
+        `;
+    }
+
+    // إنشاء عنصر الزر
+    function createButton() {
+        // إزالة الزر القديم إن وجد
+        const existingButton = document.getElementById('wa-float-button');
+        if (existingButton) {
+            existingButton.remove();
+        }
+
+        const container = document.createElement('div');
+        container.id = 'wa-float-button';
+        container.className = `wa-container ${config.position}`;
+
+        const button = document.createElement('a');
+        button.className = 'wa-button';
+        button.href = generateWhatsAppURL();
+        button.target = '_blank';
+        button.rel = 'noopener noreferrer';
+        button.setAttribute('aria-label', 'فتح واتساب');
+        button.innerHTML = getWhatsAppIcon();
+
+        // إضافة نافذة الأدوات
+        if (config.showTooltip) {
+            const tooltip = document.createElement('div');
+            tooltip.className = 'wa-tooltip';
+            tooltip.textContent = config.tooltipText;
+            container.appendChild(tooltip);
+        }
+
+        // إضافة تأثير النبضة
+        if (config.enablePulse) {
+            const pulse = document.createElement('div');
+            pulse.className = 'wa-pulse';
+            container.appendChild(pulse);
+        }
+
+        container.appendChild(button);
+        return container;
+    }
+
+    // توليد رابط الواتساب
+    function generateWhatsAppURL() {
+        // استخدام الرقم كما هو بدون تنظيف لأنه صحيح
+        const phoneNumber = config.phoneNumber;
+        const encodedMessage = encodeURIComponent(config.message);
+        return `https://wa.me/${phoneNumber}?text=${encodedMessage}`;
+    }
+
+    // إضافة تأثيرات التفاعل
+    function addInteractionEffects(container) {
+        const button = container.querySelector('.wa-button');
+        
+        // تأثير النقر
+        button.addEventListener('click', function(e) {
+            // إنشاء تأثير الموجة
+            const ripple = document.createElement('div');
+            const rect = this.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            
+            ripple.style.cssText = `
+                position: absolute;
+                width: ${size}px;
+                height: ${size}px;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.6);
+                transform: scale(0);
+                animation: ripple 0.6s linear;
+                top: 50%;
+                left: 50%;
+                margin-left: ${-size/2}px;
+                margin-top: ${-size/2}px;
+                pointer-events: none;
+            `;
+            
+            this.appendChild(ripple);
+            
+            setTimeout(() => {
+                ripple.remove();
+            }, 600);
+        });
+
+        // تأثير الدخول المتحرك
+        setTimeout(() => {
+            container.style.transform = 'scale(0) rotate(180deg)';
+            container.style.opacity = '0';
+            
+            requestAnimationFrame(() => {
+                container.style.transition = 'all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55)';
+                container.style.transform = 'scale(1) rotate(0deg)';
+                container.style.opacity = '1';
+            });
+        }, 100);
+
+        // إضافة أنماط الموجة
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes ripple {
+                to {
+                    transform: scale(2);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+
+    // التحقق من صحة الرقم
+    function validatePhoneNumber(number) {
+        const cleanNumber = number.replace(/\D/g, '');
+        return cleanNumber.length >= 10 && cleanNumber.length <= 15;
+    }
+
+    // تهيئة الزر
+    function init() {
+        // التأكد من تحميل الصفحة
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+            return;
+        }
+
+        // التحقق من صحة الرقم
+        if (!validatePhoneNumber(config.phoneNumber)) {
+            console.warn('رقم الواتساب غير صحيح:', config.phoneNumber);
+            return;
+        }
+
+        createStyles();
+        const buttonContainer = createButton();
+        addInteractionEffects(buttonContainer);
+        document.body.appendChild(buttonContainer);
+    }
+
+    // الواجهة العامة (Public API)
+    window.WhatsAppButton = {
+        // تهيئة الزر
+        init: init,
+        
+        // تحديث الإعدادات
+        updateConfig: function(newConfig) {
+            Object.assign(config, newConfig);
+            init(); // إعادة إنشاء الزر بالإعدادات الجديدة
+        },
+        
+        // إزالة الزر
+        remove: function() {
+            const button = document.getElementById('wa-float-button');
+            if (button) {
+                button.style.transform = 'scale(0) rotate(-180deg)';
+                button.style.opacity = '0';
+                setTimeout(() => {
+                    button.remove();
+                }, 300);
+            }
+            
+            const styles = document.getElementById('wa-button-styles');
+            if (styles) {
+                styles.remove();
+            }
+        },
+        
+        // إخفاء/إظهار الزر
+        toggle: function() {
+            const button = document.getElementById('wa-float-button');
+            if (button) {
+                const isHidden = button.style.display === 'none';
+                button.style.display = isHidden ? 'block' : 'none';
+            }
+        },
+        
+        // تغيير الموضع
+        setPosition: function(position) {
+            config.position = position;
+            const container = document.getElementById('wa-float-button');
+            if (container) {
+                container.className = `wa-container ${position}`;
+            }
+        }
+    };
+
+    // تهيئة تلقائية
+    init();
+
+})();
+
+/* 
+طريقة الاستخدام:
+
+1. الاستخدام الأساسي:
+فقط أضف هذا السكريبت لصفحتك وسيعمل تلقائياً
+
+2. تخصيص الإعدادات:
+WhatsAppButton.updateConfig({
+    phoneNumber: '+201234567890',
+    message: 'مرحباً! كيف يمكنني مساعدتك؟',
+    position: 'bottom-left',
+    tooltipText: 'تحدث معنا',
+    showTooltip: true,
+    enablePulse: false
+});
+
+3. إزالة الزر:
+WhatsAppButton.remove();
+
+4. إخفاء/إظهار الزر:
+WhatsAppButton.toggle();
+
+5. تغيير الموضع:
+WhatsAppButton.setPosition('top-right');
+*/
+    </script>
+</body>
+</html>

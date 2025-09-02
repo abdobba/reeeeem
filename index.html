@@ -1,0 +1,1770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+      <link
+      href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css" rel="stylesheet"/>
+        <link rel="stylesheet" href="https://unpkg.com/swiper@11/swiper-bundle.min.css" />
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Swiper/8.4.7/swiper-bundle.min.css">
+
+<style>
+    .cursor-circle {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 20px;
+      height: 20px;
+      background: #f9a134;
+      border-radius: 50%;
+      pointer-events: none; /* علشان ما يعطلش الكلك */
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s ease-out;
+      z-index: 9999;
+      display: flex;               /* علشان نقدر نوسّط المحتوى */
+    align-items: center;         /* توسيط عمودي */
+    justify-content: center;     /* توسيط أفقي */
+    font-size: 12px;             /* حجم الخط */
+    color: black;                /* لون النص */
+    font-weight: bold;   
+    }
+    .hover-target {
+      cursor: none; 
+    }
+        .menu-hidden {
+            left: -100%;
+        }
+        .menu-show {
+            left: 0;
+        }
+        .bar-animation {
+            transition: all 0.3s ease;
+        }
+        #checkbox:checked + .toggle .bar--top {
+            transform: rotate(45deg) translate(6px, 6px);
+        }
+        #checkbox:checked + .toggle .bar--middle {
+            opacity: 0;
+        }
+        #checkbox:checked + .toggle .bar--bottom {
+            transform: rotate(-45deg) translate(6px, -6px);
+        }
+
+     
+        /* Menu Overlay */
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100vh;
+            background: linear-gradient(45deg, #1e3c72 0%, #2a5298 100%);
+            z-index: 1000;
+            transition: left 0.5s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .main-content li {
+    position:relative;
+}
+
+.main-content li::before {
+    content:'';
+    position:absolute;
+    bottom:0;
+    left:50%;
+    transform:translateX(-50%);
+    width:0;
+    height:4px;
+    background-color:#f9a134;
+    border-radius:5px;
+    transition:0.5s;
+}
+
+.main-content li:hover::before {
+
+    width:100%;
+  
+}
+
+        #checkbox:checked ~ .menu-overlay {
+            left: 0;
+        }
+
+        /* Menu Content */
+        .menu-content {
+            text-align: center;
+            color: white;
+        }
+
+        .menu-nav {
+            list-style: none;
+            padding: 0;
+        }
+
+        .menu-nav li {
+            margin: 30px 0;
+            transform: translateX(-50px);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        #checkbox:checked ~ .menu-overlay .menu-nav li {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        #checkbox:checked ~ .menu-overlay .menu-nav li:nth-child(1) { transition-delay: 0.1s; }
+        #checkbox:checked ~ .menu-overlay .menu-nav li:nth-child(2) { transition-delay: 0.2s; }
+        #checkbox:checked ~ .menu-overlay .menu-nav li:nth-child(3) { transition-delay: 0.3s; }
+
+        .menu-nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 2.5em;
+            font-weight: 300;
+            transition: all 0.3s ease;
+            position: relative;
+            display: inline-block;
+        }
+
+        .menu-nav a:hover {
+            color: #ffd700;
+            transform: scale(1.1);
+        }
+
+        .menu-nav a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -10px;
+            left: 50%;
+            background: #ffd700;
+            transition: all 0.3s ease;
+        }
+
+        .menu-nav a:hover::after {
+            width: 100%;
+            left: 0;
+        }
+
+        /* Content Area */
+        .main-content {
+            padding: 100px 20px 20px;
+            text-align: center;
+            color: white;
+        }
+
+        .main-content h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .main-content p {
+            font-size: 1.2em;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .menu-nav a {
+                font-size: 2em;
+            }
+            
+            .main-content h1 {
+                font-size: 2em;
+            }
+        }
+
+
+
+
+
+
+/* todo header */
+/* From Uiverse.io by vk-uiux */ 
+#checkbox {
+  display: none;
+}
+
+.toggle {
+  position: relative;
+  width: 40px;
+  cursor: pointer;
+  margin: auto;
+  display: block;
+  height: calc(4px * 3 + 11px * 2);
+}
+
+.bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  border-radius: calc(4px / 2);
+  background: #f9a134;
+  color: inherit;
+  opacity: 1;
+  transition: none 0.35s cubic-bezier(.5,-0.35,.35,1.5) 0s;
+}
+
+/***** Spin Animation *****/
+
+.bar--top {
+  bottom: calc(50% + 11px + 4px/ 2);
+  transition-property: bottom,transform;
+  transition-delay: calc(0s + 0.35s),0s;
+}
+
+.bar--middle {
+  top: calc(50% - 4px/ 2);
+  transition-property: opacity;
+  transition-delay: calc(0s + 0.35s);
+}
+
+.bar--bottom {
+  top: calc(50% + 11px + 4px/ 2);
+  transition-property: top,transform;
+  transition-delay: calc(0s + 0.35s),0s;
+}
+
+#checkbox:checked + .toggle .bar--top {
+  bottom: calc(50% - 4px/ 2);
+  transform: rotate(135deg);
+  transition-delay: 0s,calc(0s + 0.35s);
+}
+
+#checkbox:checked + .toggle .bar--middle {
+  opacity: 0;
+  transition-duration: 0s;
+  transition-delay: calc(0s + 0.35s);
+}
+
+#checkbox:checked + .toggle .bar--bottom {
+  top: calc(50% - 4px/ 2);
+  transform: rotate(225deg);
+  transition-delay: 0s,calc(0s + 0.35s);
+}
+
+
+
+
+
+.neon-text {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 0 0 5px #f9a134, 0 0 10px #f9a134, 0 0 20px #f9a134, 0 0 40px #f9a134, 0 0 80px #f9a134;
+    animation: colorGlow 3s infinite;
+}
+
+@keyframes colorGlow {
+    0% {
+        color: #fff;
+        text-shadow: 0 0 5px #f9a134, 0 0 10px #f9a134, 0 0 20px #f9a134, 0 0 40px #f9a134, 0 0 80px #f9a134;
+    }
+    14.28% {
+        color: #fff;
+        text-shadow: 0 0 10px #ffb347, 0 0 20px #ffb347, 0 0 40px #ffb347, 0 0 80px #ffb347, 0 0 160px #ffb347;
+    }
+    28.56% {
+        color: #fff;
+        text-shadow: 0 0 10px #ffc55a, 0 0 20px #ffc55a, 0 0 40px #ffc55a, 0 0 80px #ffc55a, 0 0 160px #ffc55a;
+    }
+    42.84% {
+        color: #fff;
+        text-shadow: 0 0 10px #ffd76d, 0 0 20px #ffd76d, 0 0 40px #ffd76d, 0 0 80px #ffd76d, 0 0 160px #ffd76d;
+    }
+    57.12% {
+        color: #fff;
+        text-shadow: 0 0 10px #ffe980, 0 0 20px #ffe980, 0 0 40px #ffe980, 0 0 80px #ffe980, 0 0 160px #ffe980;
+    }
+    71.4% {
+        color: #fff;
+        text-shadow: 0 0 10px #ffdb93, 0 0 20px #ffdb93, 0 0 40px #ffdb93, 0 0 80px #ffdb93, 0 0 160px #ffdb93;
+    }
+    85.68% {
+        color: #fff;
+        text-shadow: 0 0 10px #ff8f21, 0 0 20px #ff8f21, 0 0 40px #ff8f21, 0 0 80px #ff8f21, 0 0 160px #ff8f21;
+    }
+    100% {
+        color: #fff;
+        text-shadow: 0 0 5px #f9a134, 0 0 10px #f9a134, 0 0 20px #f9a134, 0 0 40px #f9a134, 0 0 80px #f9a134;
+    }
+}
+
+
+/* todo our Business */
+
+.box-content::after {
+    content:"";
+    height:3px;
+    width:0;
+    position:absolute;
+    background-color:#f9a134;
+    z-index:30;
+    left:0;
+    top:0;
+    transition:0.5s;
+}
+
+.box-content{
+    position:relative;
+}
+ .box-content:hover::after{
+     width:100%;
+}
+
+
+
+ .our-Business .box-content  p{
+     position:relative;
+}
+
+.our-Business .box-content p span {
+  display: inline-block;
+  transform: translateY(25px);
+  transition:0.5s;
+  opacity:0;
+}
+
+.our-Business .box-content:hover p span {
+  display: inline-block;
+  transform: translateY(0);
+  opacity:1;
+}
+
+.our-Business .box-content i {
+ background-color:#b2b2b2;
+ color:#000;
+ border-radius:50px;
+ transition:0.5s;
+ 
+}
+
+
+.our-Business .box-content:hover i {
+  background-color: #f89522;
+  color: #000;
+  border-radius: 50px;
+  padding:10px 9px;
+  transform: scale(1.2);
+  
+}
+
+
+
+/* !! our Business */
+
+/* todo our Customer */
+
+    :root{
+      --accent:#ffa425;
+      --text:#222;
+      --muted:#777;
+      --bg:#fafafa;
+    }
+  .wrap{max-width:100%; margin:auto; text-align:center}
+
+    /* avatars row (ثابت) */
+    .avatars{
+      display:flex; justify-content:center; gap:28px; flex-wrap:wrap; margin:0 0 28px;
+      list-style:none; padding:0;
+    }
+    .avatar-btn{
+      width:80px; height:80px; border-radius:50%; border:none; background:transparent; padding:0; cursor:pointer; position:relative;
+      transition:all .3s ease;
+      transform:scale(0.9);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .avatar-btn img{
+      width:100%; height:100%; object-fit:cover; border-radius:50%;
+      display:block; filter:grayscale(60%); opacity:.7;
+      pointer-events: none;
+      transition: all .3s ease;
+    }
+    .avatar-btn:hover{ 
+      transform:scale(0.95) translateY(-3px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+    .avatar-btn.is-active{ 
+      transform:scale(1) translateY(-5px);
+      box-shadow: 0 12px 30px rgba(255, 122, 122, 0.3);
+    }
+    .avatar-btn.is-active img{ 
+      filter:none; 
+      opacity:1;
+    }
+    .avatar-btn.is-active::after{
+      content:""; position:absolute; inset:-6px; border-radius:50%; 
+      border:3px solid var(--accent);
+      box-shadow: 0 0 20px rgba(255, 122, 122, 0.4);
+    }
+
+    /* quote icon */
+    .quote-icon{
+      width:40px; height:40px; border-radius:50%; background:#ffe7e7; display:inline-flex; align-items:center; justify-content:center;
+      color:var(--accent); font-size:22px; margin:6px auto 12px;
+    }
+
+    /* swiper body */
+    .swiper{
+      overflow:visible; /* عشان الأسهم */
+    }
+    .testimonial{
+      font-size:20px; line-height:1.9; color:#9b5b5b; margin:0 auto; max-width:820px;
+    }
+    .name{ font-weight:700; margin-top:10px }
+    .role{ font-size:12px; letter-spacing:.12em; color:var(--muted); margin-bottom:10px }
+
+    /* arrows */
+    .nav{
+      display:flex; justify-content:space-between; align-items:center; margin-top:18px;
+    }
+    .swiper-button-prev, .swiper-button-next{
+      position:relative; inset:auto; width:44px; height:44px; color: #ffa425 !important;
+      display:flex; align-items:center; justify-content:center; color:#333; transition:transform .15s ease, background .2s;
+    }
+    .swiper-button-prev:hover, .swiper-button-next:hover{  transform:scale(1.05) }
+    .swiper-button-prev::after, .swiper-button-next::after{ font-size:16px }
+  
+    /* todo our Customer */
+
+            .partners-slider {
+            overflow: hidden;
+            padding: 10px 0;
+        }
+        
+        .swiper-slide {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 120px;
+        }
+        
+        .partner-frame {
+            display: block;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 140px;
+        }
+        
+        .partner-frame:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+        
+        .partner-logo {
+            max-height: 60px;
+            max-width: 100%;
+            object-fit: contain;
+            filter: grayscale(100%);
+            transition: filter 0.3s ease;
+        }
+        
+        .partner-frame:hover .partner-logo {
+            filter: grayscale(0%);
+        }
+        
+        /* Custom styles for infinite loop */
+        .swiper-wrapper {
+            align-items: center;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .section-title h2 {
+                font-size: 2rem;
+            }
+            
+            .partner-frame {
+                min-width: 120px;
+                height: 80px;
+            }
+            
+            .partner-logo {
+                max-height: 50px;
+            }
+        }
+
+
+        /* TODO footer */
+
+
+        .footer .container .footer-input:focus  {
+    outline: none !important;
+    box-shadow: none !important;
+  
+}
+ 
+.footer .main-menu li {
+    transition: 0.4s;
+    position: relative;
+    transition: 0.4s;
+    cursor: pointer;
+   
+}
+
+.footer .main-menu li:hover {
+    transform: translateX(15px);
+}
+
+.footer .main-menu li:hover a {
+    color: #ff9800;
+}
+
+.footer .main-menu li:hover a:active {
+    color: #ff9800;
+}
+
+
+.footer .author-links ul li {
+    transition: 0.4s;
+    position: relative;
+    transition: 0.4s;
+    cursor: pointer;
+   
+}
+
+.footer .author-links ul li a {
+    transition: 0.4s;
+    position: relative;
+    transition: 0.3s;
+    cursor: pointer;
+   
+}
+
+.footer .author-links ul li:hover {
+    color: #ffff;
+    transform: translateX(5px);
+}
+   
+.footer .author-links ul li:hover a {
+    color: #ffff;
+    
+}
+    
+
+@media(max-width:990px){
+    footer .container{
+    padding:15px;
+}
+
+footer .footer-iteam,
+.footer-input,
+footer .Contact ,
+footer .places 
+{
+    flex-direction:column !important;
+    gap:30px !important;
+    text-align:center !important;
+    justify-content:center !important;
+    align-items:center !important;
+}
+
+
+}
+</style>
+</head>
+<body>
+    <div class="cursor-circle"></div>
+
+    <header class="fixed top-0 left-0 w-full h-[70px] flex justify-between items-center py-[1.5rem] px-[2rem] md:px-[5rem] bg-white/0 backdrop-blur-sm z-[99999] shadow-md">
+        <div class="logo">
+            <div class="neon-container">
+    <h1 class="neon-text">A&M</h1>
+</div>
+        </div>
+
+        <div class="z-[1005]">
+    <input type="checkbox" class="z-[1005]" id="checkbox">
+<label for="checkbox" class="toggle z-[1005] ">
+  <div class="bar bar--top"></div>
+  <div class="bar bar--middle"></div>
+  <div class="bar bar--bottom"></div>
+</label>
+        </div>
+      
+    </header>
+       <div id="menu" class="menu-hidden fixed top-0 w-full h-screen bg-black bg-opacity-90 flex justify-center items-center z-[1000] transition-all duration-500 ease-in-out">
+        <ul class="text-center">
+            <li class="my-5">
+                <a href="index.html" class="text-[#f9a134] text-2xl md:text-6xl font-bold hover:text-white transition-colors duration-300 block">
+                    Home
+                </a>
+            </li>
+            <li class="my-5">
+                <a href="Portfolio.html" class="text-[#f9a134] text-2xl md:text-6xl font-bold hover:text-white transition-colors duration-300 block">
+                    Portfolio
+                </a>
+            </li>
+            <li class="my-5">
+                <a href="services.html" class="text-[#f9a134] text-2xl md:text-6xl font-bold hover:text-white transition-colors duration-300 block">
+                    Services
+                </a>
+            </li>
+            <li class="my-5">
+                <a href="blog.html" class="text-[#f9a134] text-2xl md:text-6xl font-bold hover:text-white transition-colors duration-300 block">
+                    Blog
+                </a>
+            </li>
+        </ul>
+    </div>
+
+
+
+  
+
+    </div>
+    
+    <main id="home-page" class="overflow-x-hidden">
+
+
+<!-- **  start home  -->
+<div class="h-[100vh] w-[100%] bg-[#000] relative" id="home">
+    <!-- 3D Canvas Container - أضف دي -->
+    <div id="canvas-container" class="absolute top-0 left-0 w-full h-full z-[1]"></div>
+    
+    <!-- المحتوى الأصلي بتاعك مع z-index أعلى -->
+    <div class="mx-auto w-[70%] h-[100%] flex flex-col justify-center items-center text-center md:items-start md:text-left text-[#fff] relative z-[2]">
+        <h1 class=" text-[3rem] md:text-[5rem] font-[300] mb-[3rem] id="home-title" >
+            <span class="font-bold">Designing </span> a Better
+            <br>
+            <span class="font-bold"> World</span> Today
+        </h1>
+        
+        <div class="flex aitems-left text-center md:text-left justify-left flex-col w-[100%] md:w-[50%] mb-[3rem]">
+            <p class="text-[#fff6] text-[16px] w-[100%] md:w-[65%]">
+                Welcome to our world of endless imagination and boundless
+                creativity. Together, let's embark on a remarkable journey where
+                dreams become tangible realities.
+            </p>
+        </div>
+        
+        <div class="flex flex-col md:flex-row gap-[2rem]">
+            <a href="" class="bg-[#ffa425] text-[#000] px-[1.5rem] py-[.5rem] rounded-full font-[500] hover:scale-105 hover:shadow-lg transition-all duration-300 flex gap-[1.5rem] items-center ">
+                what we do
+                <i class="ri-arrow-right-line text-[#ffa425] bg-[#000] py-[0.5rem] px-[0.7rem] rounded-full hover:scale-[1.2] transition-all duration-300"></i>
+            </a>
+            
+            <a href="" class="rounded-full bg-transparent border border-[#fff] text-[#fff] px-[2rem] py-[1rem] rounded-[5px] font-[500] hover:scale-105 hover:shadow-lg transition-all duration-300 flex gap-[1.5rem] items-center">
+                VIEW Work
+                <i class="ri-arrow-right-line text-[#000] bg-[#ddd] py-[0.5rem] px-[0.7rem] rounded-full hover:scale-[1.2] transition-all duration-300"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+
+<!-- !!  end home  -->
+<!--** start  about us -->
+
+<div class="about-us mx-auto w-[70%] relative" id="about-us">
+    <img src="asset/img/Screenshot 2025-08-27 140901.png" alt="" class="absolute top-0 left-[50%] h-[120% ]     z-[2]">
+        <div class="flex flex-col md:flex-row gap-[6rem] my-[9rem]"> 
+            <div class="px-[1rem] fle flex flex-col justify-center items-center text-center md:items-start md:text-left text-[#000] relative z-[2] basis-[45%]">
+                <h2 class="text-[2rem] md:text-[5rem] font-[300] mb-[2rem] leading-[1.2]">
+                    
+                    <span class="font-[600]"> Discover </span>  
+
+                        <br>
+
+                    <span class="font-[600]" > Our</span>  Studio
+                    
+                </h2>
+
+                <p class="text-[#353333] text-[16px] w-[100%] mb-[2rem]"> 
+                    At our design studio, we are a collective of talented individuals ignited by our unwavering passion for transforming ideas into reality. With a harmonious blend of diverse backgrounds and a vast array of skill sets, we join forces to create compelling solutions for our esteemed clients.
+                </p>
+
+                <p class="text-[#353333] text-[16px] w-[100%] ">
+                    At our design studio, we are a collective of talented individuals ignited by our unwavering passion for transforming ideas into reality. With a harmonious blend of diverse backgrounds and a vast array of skill sets, we join forces to create compelling solutions for our esteemed clients.
+                </p>
+            </div>
+            <div class=" flex flwex-col justify-center items-center text-center md:items-start md:text-left  relative z-[2] basis-[45%]">
+                <div class="max-w-md mx-auto">
+            <div class="md:flex justify-center items-center relative h-[65%] overflow-hidden rounded-[10px] shadow-lg">
+                <img src="/images/1.jpg" 
+                    alt="صورة تجريبية" 
+                    class="rounded-[10px] hover:scale-105 transition-transform duration-300 w-full  object-cover cursor-pointer h-[65%] ">
+            </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- !! end about us -->
+
+
+  <!-- ** our Business. -->
+   
+  <div class=" w-[100%] bg-[#000] relative our-Business" id="our-Business" >
+    <!-- 3D Canvas Container - أضف دي -->
+    
+   
+    <div class="mx-auto px-[1rem] py-[2rem]   md:px-[3rem] md:py-[5rem] w-[100%] md:w-[70%] h-[100%] flex flex-col justify-center gap-[2rem] items-center text-center md:items-center md:text-center text-[#fff] relative z-[2]">
+        <div class="flex flex-col  md:flex-row justify-center items-center text-center rounded-full  gap-5  ">
+            <div class="h-[6rem] relative w-[18rem]  overflow-hidden rounded-full ">
+                <img src="/images/2 (1).jpg" alt="" class="h-[100%] w-[100%]   object-cover  object-top   rounded-full hover:scale-105 transition-transform duration-300  ">
+            </div>
+
+            <h2 class="text-[2rem] md:text-[5rem] font-[300] mb-[2rem] leading-[1.2] mt-[2rem]">
+                    
+                <span class="font-[600]"> Unique  </span>  
+
+                <span class="font-[300]" > Ideas</span>
+        </div>
+        <div class="flex flex-col md:flex-row gap-[2rem] items-center">
+            <h2 class="text-[2rem] md:text-[5rem] font-[300] mb-[2rem] leading-[1.2] ">
+                <span class="font-[600]"> 
+                    For Your 
+                </span>
+
+                <span>
+                    Business.
+                </span>
+            </h2>
+
+            <a href="#" class="bg-[#ffa425] text-[#000] px-[1.5rem] py-[.5rem] md:px-[2.5rem] md:py-[1.5rem] rounded-full font-[500] hover:scale-105 hover:shadow-lg transition-all duration-300 flex gap-[1.5rem] items-center ">
+                what we do
+                <i class="ri-arrow-right-line text-[#ffa425] bg-[#000] py-[0.5rem] px-[0.7rem] rounded-full hover:scale-[1.2] transition-all duration-300"></i>
+            </a>
+        </div>
+    </div>
+    <div class="mx-auto  w-[80%] h-[100%] flex flex-col md:flex-row justify-center  items-center text-center md:items-center md:text-center text-[#fff] relative z-[2]">
+
+    <!-- ** box-1 -->
+        <div  class="flex flex-col   items-start px-[3rem] py-[1rem] border-t border-b border-[#fff2] border-l border-r w-[80%] md:w-[25%] box-content relative">
+            <h3 class="text-[#fff] text-[1.2rem]  md:w-[65%] mb-[2rem] text-left">  
+                Branding and 
+                <br>
+                Identity Design
+            </h3>
+
+            <p class="text-[#fff6] text-[16px] w-[100%] md:w-[65%] text-left mb-[2rem]">
+                <span>
+                    Our creative agency is a team of professionals focused on helping your brand grow.
+                </span>
+            </p>
+
+            <div class="mb-[2rem]">
+
+                <i class="ri-arrow-right-line"></i>
+            </div>
+
+
+
+
+        </div>
+
+        <!-- ** box-2 -->
+                <div  class="flex flex-col   items-start px-[3rem] py-[1rem] border-t border-b border-[#fff2] border-l border-r w-[80%] md:w-[25%] box-content relative">
+            <h3 class="text-[#fff] text-[1.2rem]  md:w-[65%] mb-[2rem] text-left">  
+                Branding and 
+                <br>
+                Identity Design
+            </h3>
+
+            <p class="text-[#fff6] text-[16px] w-[100%] md:w-[65%] text-left mb-[2rem]">
+                <span>
+                    Our creative agency is a team of professionals focused on helping your brand grow.
+                </span>
+            </p>
+
+            <div class="mb-[2rem]">
+
+                <i class="ri-arrow-right-line"></i>
+            </div>
+
+
+
+
+        </div>
+
+        <!-- ** box-3 -->
+                <div  class="flex flex-col   items-start px-[3rem] py-[1rem] border-t border-b border-[#fff2] border-l border-r w-[80%] md:w-[25%] box-content relative">
+            <h3 class="text-[#fff] text-[1.2rem]  md:w-[65%] mb-[2rem] text-left">  
+                Branding and 
+                <br>
+                Identity Design
+            </h3>
+
+            <p class="text-[#fff6] text-[16px] w-[100%] md:w-[65%] text-left mb-[2rem]">
+                <span>
+                    Our creative agency is a team of professionals focused on helping your brand grow.
+                </span>
+            </p>
+
+            <div class="mb-[2rem]">
+
+                <i class="ri-arrow-right-line"></i>
+            </div>
+
+
+
+
+        </div>
+        <!-- ** box-4 -->
+                <div  class="flex flex-col   items-start px-[3rem] py-[1rem] border-t border-b border-[#fff2] border-l border-r w-[80%] md:w-[25%] box-content relative">
+            <h3 class="text-[#fff] text-[1.2rem]  md:w-[65%] mb-[2rem] text-left">  
+                Branding and 
+                <br>
+                Identity Design
+            </h3>
+
+            <p class="text-[#fff6] text-[16px] w-[100%] md:w-[65%] text-left mb-[2rem]">
+                <span>
+                    Our creative agency is a team of professionals focused on helping your brand grow.
+                </span>
+            </p>
+
+            <div class="mb-[2rem]">
+
+                <i class="ri-arrow-right-line"></i>
+            </div>
+
+
+
+
+        </div>
+    </div>
+</div>
+
+
+<!-- !! end our Business -->
+
+
+
+
+
+
+
+<!-- ** our-team -->
+ <div class="our-team w-[100%]  " id="our-team">
+    <div class="our-team-container mx-auto w-[80%] flex flex-col md:flex-row justify-center items-center text-center md:items-center md:text-left py-[5rem] px-[1rem] md:px-[3rem] gap-[5rem]    ">
+        <div class=" w-[100%]  md:w-[40%] flex flex-col justify-center items-center text-center md:items-start md:text-left">
+            <h2 class="text-[2rem] md:text-[5rem] font-[700] mb-[2rem] leading-[1.2] ">
+                Meet 
+                <br>
+                Our Team
+            </h2>
+
+            <p class="text-[#00000080] text-[16px] w-[100%] mb-[2rem] w-[100%] md:w-[80%]">
+                We are talented individuals who are passionate about bringing ideas to life. With a diverse range of backgrounds and skill sets, we collaborate to produce effective solutions for our clients.
+            </p>
+
+                <p class="text-[#00000080] text-[16px] w-[100%] mb-[2.5rem] w-[100%] md:w-[80%]">
+                    Together, our creative team is committed to delivering impactful work that exceeds expectations.
+            </p>
+
+
+                        <a href="#" class="bg-[#ffa425] text-[#000] px-[1.5rem] mb-[2rem] py-[.5rem] md:px-[2rem] md:py-[1.5rem] rounded-full font-[500] hover:scale-105 hover:shadow-lg transition-all duration-300 flex gap-[1.5rem] items-center ">
+                what we do
+                <i class="ri-arrow-right-line text-[#ffa425] bg-[#000] py-[0.5rem] px-[0.7rem] rounded-full hover:scale-[1.2] transition-all duration-300"></i>
+            </a>
+
+
+            <h4 class="text-[1.5rem] md:text-[2rem] font-[300] mb-[2rem] leading-[1.2] ">
+                We
+                <span class="font-[600]">
+                     delivering 
+                </span>
+                <br>
+                exceptional
+                <span class="font-[600]">
+                     results.
+                </span>
+            </h4>
+
+        </div>
+
+
+        <!-- todo img-grop -->
+
+        <div class=" w-[100%] md:w-[60%] flex  flex-col md:flex-row gap-[2rem]">
+
+
+            <!-- todo img-grop -1 -->
+            <div class=" w-[100%] md:w-[50%] flex flex-col justify-center items-center " >
+
+         <div class="md:flex justify-center items-center relative overflow-hidden rounded-[10px] mb-[2rem] shadow-lg group">
+                <img src="/images/1 (2).jpg" alt="" class="rounded-[10px] hover:scale-105 transition-transform duration-300 w-full object-cover cursor-pointer h-[400px]">
+                
+                <!-- الـ Overlay الجديد -->
+                <div class="absolute inset-0 bg-gradient-to-br from-black/80 to-gray-800/60 flex flex-col justify-center items-center opacity-0 group-hover:opacity-100 transition-all duration-400 rounded-[10px]">
+                    <h2 class="text-white text-2xl font-bold mb-2 transform translate-y-5 group-hover:translate-y-0 transition-transform duration-500 delay-100">
+                        Anna Oldman
+                    </h2>
+                    <div class="text-orange-400 text-sm font-medium uppercase tracking-widest mb-5 transform translate-y-5 group-hover:translate-y-0 transition-transform duration-500 delay-200">
+                        Art Director
+                    </div>
+                    <div class="flex gap-4 transform translate-y-5 group-hover:translate-y-0 transition-transform duration-500 delay-300">
+                        <!-- Social Icons -->
+                        <a href="#" class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center text-white hover:bg-orange-400 hover:-translate-y-1 transition-all duration-300 hover:shadow-lg hover:shadow-orange-400/40">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M22.46 6c-.77.35-1.6.58-2.46.69.88-.53 1.56-1.37 1.88-2.38-.83.5-1.75.85-2.72 1.05C18.37 4.5 17.26 4 16 4c-2.35 0-4.27 1.92-4.27 4.29 0 .34.04.67.11.98C8.28 9.09 5.11 7.38 3 4.79c-.37.63-.58 1.37-.58 2.15 0 1.49.75 2.81 1.91 3.56-.71 0-1.37-.2-1.95-.5v.03c0 2.08 1.48 3.82 3.44 4.21a4.22 4.22 0 0 1-1.93.07 4.28 4.28 0 0 0 4 2.98 8.521 8.521 0 0 1-5.33 1.84c-.34 0-.68-.02-1.02-.06C3.44 20.29 5.7 21 8.12 21 16 21 20.33 14.46 20.33 8.79c0-.19 0-.37-.01-.56.84-.6 1.56-1.36 2.14-2.23z"/>
+                            </svg>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center text-white hover:bg-orange-400 hover:-translate-y-1 transition-all duration-300 hover:shadow-lg hover:shadow-orange-400/40">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                            </svg>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center text-white hover:bg-orange-400 hover:-translate-y-1 transition-all duration-300 hover:shadow-lg hover:shadow-orange-400/40">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M6.94 5a2 2 0 1 1-4-.002 2 2 0 0 1 4 .002zM7 8.48H3V21h4V8.48zm6.32 0H9.34V21h3.94v-6.57c0-3.66 4.77-4 4.77 0V21H22v-7.93c0-6.17-7.06-5.94-8.72-2.91l.04-1.68z"/>
+                            </svg>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center text-white hover:bg-orange-400 hover:-translate-y-1 transition-all duration-300 hover:shadow-lg hover:shadow-orange-400/40">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M13.12 2.67c-.31-.04-.63-.07-.95-.09-.65-.03-1.28 0-1.93.03-.37.02-.73.05-1.09.09-2.09.18-3.72 1.82-3.9 3.9-.04.36-.07.72-.09 1.09-.03.65-.06 1.28-.03 1.93.02.32.05.64.09.95.18 2.09 1.82 3.72 3.9 3.9.31.04.63.07.95.09.65.03 1.28 0 1.93-.03.37-.02.73-.05 1.09-.09 2.09-.18 3.72-1.82 3.9-3.9.04-.36.07-.72.09-1.09.03-.65.06-1.28.03-1.93-.02-.32-.05-.64-.09-.95-.18-2.09-1.82-3.72-3.9-3.9zM12 15.5c-1.93 0-3.5-1.57-3.5-3.5S10.07 8.5 12 8.5s3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5zm3.5-6.3c-.46 0-.83-.37-.83-.83s.37-.83.83-.83.83.37.83.83-.37.83-.83.83z"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+                  <div class="md:flex justify-center items-center relative overflow-hidden rounded-[10px] mb-[2rem] shadow-lg group">
+                <img src="/images/3.jpg" alt="" class="rounded-[10px] hover:scale-105 transition-transform duration-300 w-full object-cover cursor-pointer h-[400px]">
+                
+                <!-- الـ Overlay الجديد -->
+                <div class="hover-target absolute inset-0 bg-gradient-to-br from-black/80 to-gray-800/60 flex flex-col justify-center items-center opacity-0 group-hover:opacity-100 transition-all duration-400 rounded-[10px]">
+                    <h2 class="text-white text-2xl font-bold mb-2 transform translate-y-5 group-hover:translate-y-0 transition-transform duration-500 delay-100">
+                        Anna Oldman
+                    </h2>
+                    <div class="text-orange-400 text-sm font-medium uppercase tracking-widest mb-5 transform translate-y-5 group-hover:translate-y-0 transition-transform duration-500 delay-200">
+                        Art Director
+                    </div>
+                    <div class="flex gap-4 transform translate-y-5 group-hover:translate-y-0 transition-transform duration-500 delay-300">
+                        <!-- Social Icons -->
+                        <a href="#" class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center text-white hover:bg-orange-400 hover:-translate-y-1 transition-all duration-300 hover:shadow-lg hover:shadow-orange-400/40">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M22.46 6c-.77.35-1.6.58-2.46.69.88-.53 1.56-1.37 1.88-2.38-.83.5-1.75.85-2.72 1.05C18.37 4.5 17.26 4 16 4c-2.35 0-4.27 1.92-4.27 4.29 0 .34.04.67.11.98C8.28 9.09 5.11 7.38 3 4.79c-.37.63-.58 1.37-.58 2.15 0 1.49.75 2.81 1.91 3.56-.71 0-1.37-.2-1.95-.5v.03c0 2.08 1.48 3.82 3.44 4.21a4.22 4.22 0 0 1-1.93.07 4.28 4.28 0 0 0 4 2.98 8.521 8.521 0 0 1-5.33 1.84c-.34 0-.68-.02-1.02-.06C3.44 20.29 5.7 21 8.12 21 16 21 20.33 14.46 20.33 8.79c0-.19 0-.37-.01-.56.84-.6 1.56-1.36 2.14-2.23z"/>
+                            </svg>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center text-white hover:bg-orange-400 hover:-translate-y-1 transition-all duration-300 hover:shadow-lg hover:shadow-orange-400/40">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                            </svg>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center text-white hover:bg-orange-400 hover:-translate-y-1 transition-all duration-300 hover:shadow-lg hover:shadow-orange-400/40">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M6.94 5a2 2 0 1 1-4-.002 2 2 0 0 1 4 .002zM7 8.48H3V21h4V8.48zm6.32 0H9.34V21h3.94v-6.57c0-3.66 4.77-4 4.77 0V21H22v-7.93c0-6.17-7.06-5.94-8.72-2.91l.04-1.68z"/>
+                            </svg>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center text-white hover:bg-orange-400 hover:-translate-y-1 transition-all duration-300 hover:shadow-lg hover:shadow-orange-400/40">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M13.12 2.67c-.31-.04-.63-.07-.95-.09-.65-.03-1.28 0-1.93.03-.37.02-.73.05-1.09.09-2.09.18-3.72 1.82-3.9 3.9-.04.36-.07.72-.09 1.09-.03.65-.06 1.28-.03 1.93.02.32.05.64.09.95.18 2.09 1.82 3.72 3.9 3.9.31.04.63.07.95.09.65.03 1.28 0 1.93-.03.37-.02.73-.05 1.09-.09 2.09-.18 3.72-1.82 3.9-3.9.04-.36.07-.72.09-1.09.03-.65.06-1.28.03-1.93-.02-.32-.05-.64-.09-.95-.18-2.09-1.82-3.72-3.9-3.9zM12 15.5c-1.93 0-3.5-1.57-3.5-3.5S10.07 8.5 12 8.5s3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5zm3.5-6.3c-.46 0-.83-.37-.83-.83s.37-.83.83-.83.83.37.83.83-.37.83-.83.83z"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+
+
+            
+
+
+            </div>
+
+            <!-- !! img-grop-1 -->
+
+                        <!-- todo img-grop -2 -->
+
+
+                        <div class=" w-[100%] md:w-[50%] flex flex-col justify-center items-center   md:mt-[10rem] " >
+
+         <div class="md:flex justify-center items-center relative overflow-hidden rounded-[10px] mb-[2rem] shadow-lg group">
+                <img src="/images/2.jpg" alt="" class="rounded-[10px] hover:scale-105 transition-transform duration-300 w-full object-cover cursor-pointer h-[400px]">
+                
+                <!-- الـ Overlay الجديد -->
+                <div class="absolute inset-0 bg-gradient-to-br from-black/80 to-gray-800/60 flex flex-col justify-center items-center opacity-0 group-hover:opacity-100 transition-all duration-400 rounded-[10px]">
+                    <h2 class="text-white text-2xl font-bold mb-2 transform translate-y-5 group-hover:translate-y-0 transition-transform duration-500 delay-100">
+                        Anna Oldman
+                    </h2>
+                    <div class="text-orange-400 text-sm font-medium uppercase tracking-widest mb-5 transform translate-y-5 group-hover:translate-y-0 transition-transform duration-500 delay-200">
+                        Art Director
+                    </div>
+                    <div class="flex gap-4 transform translate-y-5 group-hover:translate-y-0 transition-transform duration-500 delay-300">
+                        <!-- Social Icons -->
+                        <a href="#" class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center text-white hover:bg-orange-400 hover:-translate-y-1 transition-all duration-300 hover:shadow-lg hover:shadow-orange-400/40">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M22.46 6c-.77.35-1.6.58-2.46.69.88-.53 1.56-1.37 1.88-2.38-.83.5-1.75.85-2.72 1.05C18.37 4.5 17.26 4 16 4c-2.35 0-4.27 1.92-4.27 4.29 0 .34.04.67.11.98C8.28 9.09 5.11 7.38 3 4.79c-.37.63-.58 1.37-.58 2.15 0 1.49.75 2.81 1.91 3.56-.71 0-1.37-.2-1.95-.5v.03c0 2.08 1.48 3.82 3.44 4.21a4.22 4.22 0 0 1-1.93.07 4.28 4.28 0 0 0 4 2.98 8.521 8.521 0 0 1-5.33 1.84c-.34 0-.68-.02-1.02-.06C3.44 20.29 5.7 21 8.12 21 16 21 20.33 14.46 20.33 8.79c0-.19 0-.37-.01-.56.84-.6 1.56-1.36 2.14-2.23z"/>
+                            </svg>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center text-white hover:bg-orange-400 hover:-translate-y-1 transition-all duration-300 hover:shadow-lg hover:shadow-orange-400/40">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                            </svg>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center text-white hover:bg-orange-400 hover:-translate-y-1 transition-all duration-300 hover:shadow-lg hover:shadow-orange-400/40">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M6.94 5a2 2 0 1 1-4-.002 2 2 0 0 1 4 .002zM7 8.48H3V21h4V8.48zm6.32 0H9.34V21h3.94v-6.57c0-3.66 4.77-4 4.77 0V21H22v-7.93c0-6.17-7.06-5.94-8.72-2.91l.04-1.68z"/>
+                            </svg>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center text-white hover:bg-orange-400 hover:-translate-y-1 transition-all duration-300 hover:shadow-lg hover:shadow-orange-400/40">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M13.12 2.67c-.31-.04-.63-.07-.95-.09-.65-.03-1.28 0-1.93.03-.37.02-.73.05-1.09.09-2.09.18-3.72 1.82-3.9 3.9-.04.36-.07.72-.09 1.09-.03.65-.06 1.28-.03 1.93.02.32.05.64.09.95.18 2.09 1.82 3.72 3.9 3.9.31.04.63.07.95.09.65.03 1.28 0 1.93-.03.37-.02.73-.05 1.09-.09 2.09-.18 3.72-1.82 3.9-3.9.04-.36.07-.72.09-1.09.03-.65.06-1.28.03-1.93-.02-.32-.05-.64-.09-.95-.18-2.09-1.82-3.72-3.9-3.9zM12 15.5c-1.93 0-3.5-1.57-3.5-3.5S10.07 8.5 12 8.5s3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5zm3.5-6.3c-.46 0-.83-.37-.83-.83s.37-.83.83-.83.83.37.83.83-.37.83-.83.83z"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+                  <div class="md:flex justify-center items-center relative overflow-hidden rounded-[10px] mb-[2rem] shadow-lg group">
+                <img src="/images/4.jpg" alt="" class="rounded-[10px] hover:scale-105 transition-transform duration-300 w-full object-cover cursor-pointer h-[400px]">
+                
+                <!-- الـ Overlay الجديد -->
+                <div class="absolute inset-0 bg-gradient-to-br from-black/80 to-gray-800/60 flex flex-col justify-center items-center opacity-0 group-hover:opacity-100 transition-all duration-400 rounded-[10px]">
+                    <h2 class="text-white text-2xl font-bold mb-2 transform translate-y-5 group-hover:translate-y-0 transition-transform duration-500 delay-100">
+                        Anna Oldman
+                    </h2>
+                    <div class="text-orange-400 text-sm font-medium uppercase tracking-widest mb-5 transform translate-y-5 group-hover:translate-y-0 transition-transform duration-500 delay-200">
+                        Art Director
+                    </div>
+                    <div class="flex gap-4 transform translate-y-5 group-hover:translate-y-0 transition-transform duration-500 delay-300">
+                        <!-- Social Icons -->
+                        <a href="#" class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center text-white hover:bg-orange-400 hover:-translate-y-1 transition-all duration-300 hover:shadow-lg hover:shadow-orange-400/40">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M22.46 6c-.77.35-1.6.58-2.46.69.88-.53 1.56-1.37 1.88-2.38-.83.5-1.75.85-2.72 1.05C18.37 4.5 17.26 4 16 4c-2.35 0-4.27 1.92-4.27 4.29 0 .34.04.67.11.98C8.28 9.09 5.11 7.38 3 4.79c-.37.63-.58 1.37-.58 2.15 0 1.49.75 2.81 1.91 3.56-.71 0-1.37-.2-1.95-.5v.03c0 2.08 1.48 3.82 3.44 4.21a4.22 4.22 0 0 1-1.93.07 4.28 4.28 0 0 0 4 2.98 8.521 8.521 0 0 1-5.33 1.84c-.34 0-.68-.02-1.02-.06C3.44 20.29 5.7 21 8.12 21 16 21 20.33 14.46 20.33 8.79c0-.19 0-.37-.01-.56.84-.6 1.56-1.36 2.14-2.23z"/>
+                            </svg>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center text-white hover:bg-orange-400 hover:-translate-y-1 transition-all duration-300 hover:shadow-lg hover:shadow-orange-400/40">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                            </svg>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center text-white hover:bg-orange-400 hover:-translate-y-1 transition-all duration-300 hover:shadow-lg hover:shadow-orange-400/40">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M6.94 5a2 2 0 1 1-4-.002 2 2 0 0 1 4 .002zM7 8.48H3V21h4V8.48zm6.32 0H9.34V21h3.94v-6.57c0-3.66 4.77-4 4.77 0V21H22v-7.93c0-6.17-7.06-5.94-8.72-2.91l.04-1.68z"/>
+                            </svg>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center text-white hover:bg-orange-400 hover:-translate-y-1 transition-all duration-300 hover:shadow-lg hover:shadow-orange-400/40">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M13.12 2.67c-.31-.04-.63-.07-.95-.09-.65-.03-1.28 0-1.93.03-.37.02-.73.05-1.09.09-2.09.18-3.72 1.82-3.9 3.9-.04.36-.07.72-.09 1.09-.03.65-.06 1.28-.03 1.93.02.32.05.64.09.95.18 2.09 1.82 3.72 3.9 3.9.31.04.63.07.95.09.65.03 1.28 0 1.93-.03.37-.02.73-.05 1.09-.09 2.09-.18 3.72-1.82 3.9-3.9.04-.36.07-.72.09-1.09.03-.65.06-1.28.03-1.93-.02-.32-.05-.64-.09-.95-.18-2.09-1.82-3.72-3.9-3.9zM12 15.5c-1.93 0-3.5-1.57-3.5-3.5S10.07 8.5 12 8.5s3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5zm3.5-6.3c-.46 0-.83-.37-.83-.83s.37-.83.83-.83.83.37.83.83-.37.83-.83.83z"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+
+
+            
+
+
+            </div>
+                                    <!-- !! img-grop -2 -->
+
+        </div>
+
+                <!-- !!  img-grop -->
+
+    </div>
+ </div>
+<!-- !! end our-team -->
+
+
+
+<!-- ** Customer -->
+
+<div class="Customer w-[100%] bg-[#f2f2f2] " id="Customer">
+    <div class="Customer-container mx-auto w-[80%] px-[1rem] py-[5rem] md:px-[5rem] md:py-[10rem] flex flex-col justify-center items-center ">
+        <div class="Customer-text text-center mb-[5rem] w-full">
+            <h2 class="  text-[2rem] md:text-[4rem]  text-gray-800 font-[400]">
+                <span class="font-bold">Customer </span>
+                Voices:
+                <br>
+                <span class=" font-bold">
+                    Hear What 
+                </span>
+
+                They Say!
+            </h2>
+        </div>
+
+
+
+
+
+
+<!-- ** Customer-slider -->
+
+<div class="wrap">
+
+    <!-- Avatars: ثابتة ومش Swiper -->
+    <ul class="avatars" id="avatars">
+      <li><button class="avatar-btn is-active" data-index="0"><img src="/images/1 (1).jpg" alt="Emma"></button></li>
+      <li><button class="avatar-btn mt-[20px]" data-index="1"><img src="/images/4.jpg" alt="Liam"></button></li>
+      <li><button class="avatar-btn " data-index="2"><img src="/images/6.jpg" alt="Maya"></button></li>
+      <li><button class="avatar-btn mt-[20px]" data-index="3"><img src="/images/5.jpg" alt="Jamal"></button></li>
+      <li><button class="avatar-btn" data-index="4"><img src="/images/7.jpg" alt="Noah"></button></li>
+      <li><button class="avatar-btn mt-[20px]" data-index="5"><img src="/images/3.jpg" alt="Oliver"></button></li>
+    </ul>
+
+    <!-- Main Swiper -->
+    <div class="swiper" id="testimonials-swiper">
+      <div class="swiper-wrapper">
+
+        <div class="swiper-slide">
+          <div class="quote-icon">"</div>
+          <div class="name">Emma Trueman</div>
+          <div class="role">ENVATO MARKET</div>
+          <p class="testimonial">
+           Lorem ipsum dolor sit, amet consectetur adipisicing elit. Facilis tempora deserunt ad  slid1.
+          </p>
+        </div>
+
+        <div class="swiper-slide">
+          <div class="quote-icon">"</div>
+          <div class="name">Liam Carter</div>
+          <div class="role">PRODUCT LEAD</div>
+          <p class="testimonial">
+                     Lorem ipsum dolor sit, amet consectetur adipisicing elit. Facilis tempora deserunt ad slid2.
+
+          </p>
+        </div>
+
+        <div class="swiper-slide">
+          <div class="quote-icon">"</div>
+          <div class="name">Maya Chen</div>
+          <div class="role">STARTUP FOUNDER</div>
+          <p class="testimonial">
+                       Lorem ipsum dolor sit, amet consectetur adipisicing elit. Facilis tempora deserunt ad slid3.
+
+          </p>
+        </div>
+
+        <div class="swiper-slide">
+          <div class="quote-icon">"</div>
+          <div class="name">Jamal Ahmed</div>
+          <div class="role">MARKETING</div>
+          <p class="testimonial">
+                     Lorem ipsum dolor sit, amet consectetur adipisicing elit. Facilis tempora deserunt ad slid4.
+
+          </p>
+        </div>
+
+        <div class="swiper-slide">
+          <div class="quote-icon">"</div>
+          <div class="name">Noah Patel</div>
+          <div class="role">E-COMMERCE</div>
+          <p class="testimonial">
+                       Lorem ipsum dolor sit, amet consectetur adipisicing elit. Facilis tempora deserunt ad slid5.
+
+          </p>
+        </div>
+
+        <div class="swiper-slide">
+          <div class="quote-icon">"</div>
+          <div class="name">Oliver Stone</div>
+          <div class="role">BRAND MANAGER</div>
+          <p class="testimonial">
+                      Lorem ipsum dolor sit, amet consectetur adipisicing elit. Facilis tempora deserunt ad slid6.
+
+          </p>
+        </div>
+
+      </div>
+
+      <!-- arrows -->
+      <div class="nav">
+        <div class="swiper-button-prev text-[#ffa425]" aria-label="السابق"></div>
+        <div class="swiper-button-next text-[#ffa425]" aria-label="التالي"></div>
+      </div>
+    </div>
+  </div>
+
+<!-- !! end customer-slider -->
+</div>
+        <div class="partners-slider">
+            <div class="swiper infinite-slider">
+                <div class="swiper-wrapper py-[2rem]">
+                    <div class="swiper-slide">
+                        <a href="#" class="partner-frame">
+                          <img src="/images/1 (1).svg" alt="">
+                        </a>
+                    </div>
+                    
+                    <div class="swiper-slide">
+                        <a href="#" class="partner-frame">
+                          <img src="/images/2.svg" alt="">
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+</div>
+
+<!-- !! end Customer -->
+
+
+
+<!-- **  Publications -->
+ <div class="Publications h-[100%] md:h-[100vh] w-[100%]  relative" id="Publications">
+    <div class="Publications-container mx-auto w-[80%] px-[1rem] py-[5rem] md:px-[5rem] md:py-[8rem] flex flex-col justify-center items-center ">
+        <div class="Publications-text flex justify-between  mb-[3rem] w-full ">
+            
+            <div class="basis-[50%] text-gray-800">
+                <h2 class="  text-[2rem] md:text-[4rem]  text-left font-[400] ">
+                    Popular Publications:
+                </h2>
+            </div>
+            <div class="basis-[50%] flex justify-end items-center ">
+                <a href="#" class="flex flex-col md:flex-row justify-center items-center gap-[2rem] text-gray-800 hover:text-orange-400 transition-colors duration-300 font-medium">
+                    <span>View all</span>
+                    <i class="ri-arrow-right-line bg-[#0000001a] text-[#000] py-[0.5rem] px-[0.7rem] rounded-full hover:scale-[1.2] transition-all duration-300 rounded-full"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="Publications-cards flex flex-col md:flex-row justify-center items-center gap-[2rem]">
+            <!-- card-1 -->
+
+            
+            <div class="Publications-card basis-[100%] md:basis-[35%] h-[100%] flex flex-col justify-center items-center gap-[1rem]">
+                <div class=" relative w-full h-[300px] overflow-hidden  rounded-[10px]">
+                    <img src="/images/1 (3).jpg" alt="" class="w-full h-full  object-cover rounded-[10px] hover:scale-105 transition-transform duration-300 cursor-pointer">
+                </div>
+                <h3 class="text-gray-800 text-[1.5rem] font-[500]">The Future of Design: Trends to Watch in 2024</h3>
+                <p class="text-gray-600">Stay ahead of the curve with our insights into the latest design trends shaping the industry this year.</p>
+                <a href="#" class="text-orange-400 font-medium hover:underline">Read More</a>
+            </div>
+
+            <!-- card-2 -->
+
+             <div class="Publications-card basis-[100%] md:basis-[35%] h-[100%] flex flex-col justify-center items-center gap-[1rem]">
+                <div class=" relative w-full h-[300px] overflow-hidden  rounded-[10px]">
+                    <img src="/images/2 (3).jpg" alt="" class="w-full h-full  object-cover rounded-[10px] hover:scale-105 transition-transform duration-300 cursor-pointer">
+                </div>
+                <h3 class="text-gray-800 text-[1.5rem] font-[500]">The Future of Design: Trends to Watch in 2024</h3>
+                <p class="text-gray-600">Stay ahead of the curve with our insights into the latest design trends shaping the industry this year.</p>
+                <a href="#" class="text-orange-400 font-medium hover:underline">Read More</a>
+            </div>
+            
+        </div>
+
+                
+    </div>
+ </div>
+
+<!-- !! end Publications -->
+
+
+<!-- **  Footer -->
+
+
+<footer class="footer footer-center p-4 flex flex-col justify-center items-center bg-black  ">
+    
+
+        
+        <div class="container flex justify-between px-[80px] py-[100px] h-[100%] flex-col">
+
+            <div class="flex flex- gap-3 justify-between mb-[50px] footer-iteam ">
+                         <div class="flex flex-col ">
+            <div class="flex flex-col gap-5 basis-[50%]">
+                <h2 class="text-3xl font-bold text-white ">
+                    M&A
+                </h2>
+                <p class="text-[#ffffff66]">
+                    Subscribe our newsletter:
+                </p>
+                <form action="" class="flex justify-between gap-10 bg-[#4c4c4c] rounded-[50px] py-[17px] px-[25px] w-[100%] hover:bg-white relative">
+                    <input  type="email" placeholder="Enter your email" class="input input-bordered w-full max-w-xs bg-[#4c4c4c] w-[100%] footer-input bg-transparent  ">
+                    <button class="btn h-[40px] w-[55px] bg-[#ff9800] runded-[60px] rounded-full hover:scale-[1.2] transition duration-500 ease-in-out"><i class="ri-arrow-right-line "></i></button>
+                </form>
+            </div>
+        </div>
+        <div class="flex flex-row gap-3 basis-[50%] footer-input ">
+            <div class="flex flex-col gap-3  main-menu  basis-[50%]">
+                <ul class="flex flex-col gap-5 ">
+                    <li ><a href="#" class="text-white text-[30px] font-[500] active:text-[#ff9800] hover:text-[#ff9800] transition duration-500  ease-in-out  ">Home</a></li>
+                    <li><a href="#" class="text-white text-[30px] font-[500] active:text-[#ff9800] hover:text-[#ff9800]  ">Portfolio</a></li>
+                    <li><a href="#" class="text-white text-[30px] font-[500] active:text-[#ff9800] hover:text-[#ff9800]  ">Services</a></li>
+                    <li><a href="#" class="text-white text-[30px] font-[500] active:text-[#ff9800] hover:text-[#ff9800]  ">Contact</a></li>
+                    <li><a href="#" class="text-white text-[30px] font-[500]  active:text-[#ff9800] hover:text-[#ff9800]  ">Blog</a></li>
+                </ul>
+                
+            </div>
+            
+            <div  class="author-links flex flex-col gap-3 basis-[50%]" >
+                <ul class="flex flex-col gap-4 ">
+                    <li><a href="" class="text-[#ffffff66]  ">Privacy Policy</a></li>
+                    <li><a href="" class="text-[#ffffff66] " >Terms and conditions</a></li>
+                    <li><a href="" class="text-[#ffffff66] " >Cookie Policy</a></li>
+                    <li><a href="" class="text-[#ffffff66] " >Cookie Policy</a></li>
+                </ul>
+            </div>
+            
+            
+            
+            
+        </div>
+            </div>
+
+                <div class="Contact flex flex-row gap-3 basis-[100%]">
+        <div class="social flex flex-row gap-3  basis-[50%]">
+
+           <a href=""><i class="ri-facebook-fill text-[20px] text-[#ffff] hover:text-[#ff9800] transition duration-500 ease-in-out cursor-pointer"></i></a> 
+            <a href=""><i class="ri-instagram-fill text-[20px] text-[#ffff]  hover:text-[#ff9800] transition duration-500 ease-in-out cursor-pointer"></i></a>
+            <a href=""><i class="ri-twitter-fill text-[20px] text-[#ffff]  hover:text-[#ff9800] transition duration-500 ease-in-out cursor-pointer"></i></a>            
+            <a href=""><i class="ri-linkedin-fill text-[20px] text-[#ffff]  hover:text-[#ff9800] transition duration-500 ease-in-out cursor-pointer"></i></a>   
+        </div>
+        <div class="places flex flex-row gap-3 basis-[50%]">
+            <div class="places-1 flex flex-col gap-3 basis-[50%]">
+                <h3 class="text-white">
+                    Canada
+                </h3>
+
+                <p class="text-[#ffffff66]">71 South Los Carneros Road, California 
+              
+                    <span class="text-[#ff9800]">+51 174 705 812</span></p>
+                
+            </div>
+                <div class="places-1 flex flex-col gap-3 basis-[50%]">
+                <h3 class="text-white">
+                    Canada
+                </h3>
+
+                <p class="text-[#ffffff66]">71 South Los Carneros Road, California 
+              
+                    <span class="text-[#ff9800]">+51 174 705 812</span></p>
+                
+            </div>
+        </div>
+
+    </div>
+    
+   
+        
+    </div>
+
+    
+    
+
+</footer>
+
+<!-- !! end Footer -->
+    </main>
+
+    
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+        <script src="asset/main.js"></script>
+          <script src="https://unpkg.com/swiper@11/swiper-bundle.min.js"></script>
+              <script src="https://cdnjs.cloudflare.com/ajax/libs/Swiper/8.4.7/swiper-bundle.min.js"></script>
+              <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<!-- ScrollSmoother requires ScrollTrigger -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollSmoother.min.js"></script>
+
+
+<script>
+    // *** main.js ***
+        const checkbox = document.getElementById('checkbox');
+        const menu = document.getElementById('menu');
+        const toggleButton = document.querySelector('.toggle');
+
+        function closeMenu() {
+            checkbox.checked = false;
+            menu.classList.remove('menu-show');
+            menu.classList.add('menu-hidden');
+        }
+
+        function openMenu() {
+            checkbox.checked = true;
+            menu.classList.remove('menu-hidden');
+            menu.classList.add('menu-show');
+        }
+
+        // فتح وإغلاق المنيو عند الضغط على الزرار
+        checkbox.addEventListener('change', function() {
+            if (this.checked) {
+                openMenu();
+            } else {
+                closeMenu();
+            }
+        });
+
+        // إغلاق المنيو عند الضغط على الزرار مرة أخرى (إضافي)
+        toggleButton.addEventListener('click', function() {
+            if (checkbox.checked) {
+                // إذا كان المنيو مفتوح، اقفله
+                setTimeout(() => {
+                    closeMenu();
+                }, 100);
+            }
+        });
+
+        // إغلاق عند النقر على رابط
+// إغلاق عند النقر على رابط
+document.querySelectorAll('#menu a').forEach(link => {
+    link.addEventListener('click', function() {
+        closeMenu(); // يقفل المينيو
+        // بعد كده المتصفح هيتابع عادي ويفتح الصفحة اللي في href
+    });
+});
+
+
+        // إغلاق عند النقر خارج المنيو
+        menu.addEventListener('click', function(e) {
+            if (e.target === menu) {
+                closeMenu();
+            }
+        });
+
+        // إغلاق المنيو بمفتاح Escape
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && checkbox.checked) {
+                closeMenu();
+            }
+        });
+// إضافة مستمع للحدث على جميع عناصر القائمة
+const menuItems = document.querySelectorAll('.main-content li a');
+menuItems.forEach(item => {
+    item.addEventListener('click', function(e) {
+        // إغلاق القائمة عند الضغط على أي عنصر
+        closeMenu();
+        
+        // يمكنك إضافة e.preventDefault() إذا كنت لا تريد الانتقال للرابط
+        // e.preventDefault();
+    });
+});
+
+// إضافة إغلاق القائمة عند الضغط خارجها (اختياري)
+document.addEventListener('click', function(e) {
+    // التحقق من أن الضغط ليس على القائمة أو الcheckbox
+    if (!menu.contains(e.target) && !checkbox.contains(e.target) && checkbox.checked) {
+        closeMenu();
+    }
+});
+
+// إغلاق القائمة عند الضغط على مفتاح Escape (اختياري)
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && checkbox.checked) {
+        closeMenu();
+    }
+});
+
+
+
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x000000);
+
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+const canvasContainer = document.getElementById('canvas-container');
+canvasContainer.appendChild(renderer.domElement);
+
+// Create wireframe geometric shapes
+const shapes = [];
+const geometries = [
+    new THREE.BoxGeometry(4, 4, 4),
+    new THREE.DodecahedronGeometry(3),
+    new THREE.IcosahedronGeometry(3),
+    new THREE.OctahedronGeometry(3),
+];
+
+// Create 3 main geometric shapes
+for(let i = 0; i < 3; i++) {
+    const geometry = geometries[Math.floor(Math.random() * geometries.length)];
+    
+    // Create wireframe material
+    const material = new THREE.MeshBasicMaterial({
+        color: 0x666666,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.7,
+    });
+
+    const mesh = new THREE.Mesh(geometry, material);
+    
+    // Spread them further apart initially
+    mesh.position.x = (Math.random() - 0.5) * 35; // Wider spread
+    mesh.position.y = (Math.random() - 0.5) * 25; // Taller spread
+    mesh.position.z = (Math.random() - 0.5) * 15;
+    
+    // Store initial position and random movement properties
+    mesh.initialX = mesh.position.x;
+    mesh.initialY = mesh.position.y;
+    mesh.moveSpeedX = (Math.random() * 0.00015) + 0.00005; // Extremely slow speed
+    mesh.moveSpeedY = (Math.random() * 0.00012) + 0.00003; // Even slower Y speed
+    mesh.moveRangeX = Math.random() * 15 + 8; // Large X movement range
+    mesh.moveRangeY = Math.random() * 12 + 6; // Large Y movement range
+    mesh.randomOffset = Math.random() * Math.PI * 2; // Random phase offset
+    
+    // Extremely slow rotation speeds
+    mesh.rotationSpeed = {
+        x: (Math.random() - 0.5) * 0.0003,
+        y: (Math.random() - 0.5) * 0.0004,
+        z: (Math.random() - 0.5) * 0.0002
+    };
+    
+    // Smaller sizes
+    const scale = Math.random() * 0.8 + 0.6; // Much smaller scale
+    mesh.scale.set(scale, scale, scale);
+    
+    shapes.push(mesh);
+    scene.add(mesh);
+}
+
+// Minimal lighting
+const ambientLight = new THREE.AmbientLight(0x404040, 0.3);
+scene.add(ambientLight);
+
+// Camera position
+camera.position.set(0, 0, 18);
+
+// Animation variables
+let mouseX = 0;
+let mouseY = 0;
+
+// Mouse movement handler
+document.addEventListener('mousemove', (event) => {
+    mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+    mouseY = -(event.clientY / window.innerHeight) * 2 + 1;
+});
+
+// Animation loop
+function animate() {
+    requestAnimationFrame(animate);
+
+    // Animate shapes with very slow random movement
+    shapes.forEach((shape, index) => {
+        // Very slow rotation with randomness
+        shape.rotation.x += shape.rotationSpeed.x;
+        shape.rotation.y += shape.rotationSpeed.y;
+        shape.rotation.z += shape.rotationSpeed.z;
+        
+        // todo: Random movement in X and Y with different speeds and offsets
+        const timeX = Date.now() * shape.moveSpeedX + shape.randomOffset;
+        const timeY = Date.now() * shape.moveSpeedY + shape.randomOffset * 1.5;
+        
+        // Random horizontal movement
+        shape.position.x = shape.initialX + Math.sin(timeX) * shape.moveRangeX;
+        
+        // Random vertical movement with different timing
+        shape.position.y = shape.initialY + Math.cos(timeY) * shape.moveRangeY;
+        
+        // Very subtle Z movement for depth
+        const timeZ = Date.now() * (shape.moveSpeedX * 0.5) + shape.randomOffset * 2;
+        shape.position.z += Math.sin(timeZ) * 0.003;
+    });
+
+    // Very gentle camera movement
+    camera.position.x += (mouseX * 2 - camera.position.x) * 0.02;
+    camera.position.y += (mouseY * 1.5 - camera.position.y) * 0.02;
+
+    // Extremely subtle camera breathing
+    const time = Date.now() * 0.000005;
+    camera.position.z = 18 + Math.sin(time) * 0.1;
+    
+    camera.lookAt(0, 0, 0);
+
+    renderer.render(scene, camera);
+}
+
+animate();
+
+// Handle window resize
+window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// todo: customer Swiper JS
+    document.addEventListener('DOMContentLoaded', function() {
+      let swiper;
+      
+
+      function initSwiper() {
+        swiper = new Swiper('#testimonials-swiper', {
+          effect: 'fade',
+          fadeEffect: { crossFade: true },
+          speed: 600,
+            loop: true,
+          autoHeight: true,
+          allowTouchMove: true, 
+          simulateTouch: true, 
+            // تفعيل التحكم
+          navigation: {
+            nextEl: '.swiper-button-next',
+            prevEl: '.swiper-button-prev'
+          },
+          on: {
+            init() { 
+              console.log('Swiper initialized');
+              setActiveAvatar(0); 
+            },
+            slideChange() { 
+              console.log('Slide changed to:', this.activeIndex);
+              setActiveAvatar(this.activeIndex); 
+            }
+          }
+        });
+      }
+
+
+      const avatarButtons = Array.from(document.querySelectorAll('.avatar-btn'));
+      
+      function setActiveAvatar(index) {
+       
+        avatarButtons.forEach(b => b.classList.remove('is-active'));
+        const current = avatarButtons[index];
+        if(current) {
+          current.classList.add('is-active');
+        }
+      }
+      
+      avatarButtons.forEach((btn, index) => {
+        btn.addEventListener('click', function(e) {
+          e.preventDefault();
+          
+          
+  
+          if (swiper) {
+            swiper.slideTo(index, 600);
+          }
+        });
+      });
+
+
+      initSwiper();
+      
+    
+      document.addEventListener('keydown', function(e) {
+        if (!swiper) return;
+        
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+          swiper.slideNext();
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+          swiper.slidePrev();
+        }
+      });
+    });
+
+
+    // todo: customer  Swiper js -2
+document.addEventListener('DOMContentLoaded', function() {
+    const infiniteSlider = new Swiper('.infinite-slider', {
+      
+        loop: true,
+        
+       
+        autoplay: {
+            delay: 0,  
+            disableOnInteraction: false,
+        },
+        
+
+        speed: 5000, 
+        
+      
+        slidesPerView: 'auto',
+        spaceBetween: 30,
+        
+       
+        centeredSlides: true,
+        
+        
+        breakpoints: {
+            320: {
+                slidesPerView: 2,
+                spaceBetween: 20,
+            },
+            640: {
+                slidesPerView: 3,
+                spaceBetween: 25,
+            },
+            768: {
+                slidesPerView: 4,
+                spaceBetween: 30,
+            },
+            1024: {
+                slidesPerView: 5,
+                spaceBetween: 30,
+            }
+        },
+        
+      
+        grabCursor: false,
+        
+        allowTouchMove: true,
+        
+        disableOnInteraction: false,
+        
+        loopFillGroupWithBlank: false,
+        observer: true,
+        observeParents: true,
+    });
+    
+    const sliderContainer = document.querySelector('.infinite-slider');
+    
+    if (sliderContainer) {
+        sliderContainer.addEventListener('mouseenter', () => {
+            infiniteSlider.autoplay.stop();
+        });
+        
+        sliderContainer.addEventListener('mouseleave', () => {
+            infiniteSlider.autoplay.start();
+        });
+    }
+});
+
+
+
+
+
+const cursor = document.querySelector('.cursor-circle');
+    const targets = document.querySelectorAll('.hover-target');
+
+    // تحريك الدايرة مع الماوس
+    document.addEventListener('mousemove', e => {
+      cursor.style.top = `${e.clientY}px`;
+      cursor.style.left = `${e.clientX}px`;
+    });
+
+    // تكبير الدايرة وكتابة more عند المرور على العناصر المحددة
+    targets.forEach(target => {
+      target.addEventListener('mouseenter', () => {
+        cursor.style.width = "70px";
+        cursor.style.height = "70px";
+        cursor.textContent = "More";
+      });
+
+      target.addEventListener('mouseleave', () => {
+        cursor.style.width = "30px";
+        cursor.style.height = "30px";
+        cursor.textContent = "";
+      });
+    });
+</script>
+
+</body>
+</html>

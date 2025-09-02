@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cursor Circle</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: #111;
+      cursor: none; /* نخفي المؤشر العادي */
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+    }
+
+    .cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 30px;
+      height: 30px;
+      border: 2px solid #f9a134;
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      transition: all 0.2s ease-out;
+      z-index: 9999;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 12px;
+      color: #f9a134;
+      font-family: Arial, sans-serif;
+      font-weight: bold;
+    }
+
+    /* عنصر للتجربة */
+    .hover-target {
+      padding: 20px 40px;
+      background: #f9a134;
+      color: black;
+      font-weight: bold;
+      cursor: none; 
+    }
+  </style>
+</head>
+<body>
+  <div class="cursor"></div>
+
+  <!-- عناصر نجرب عليها -->
+  <button class="hover-target">Hover Me</button>
+
+  <script>
+    const cursor = document.querySelector('.cursor');
+    const targets = document.querySelectorAll('.hover-target');
+
+    // تحريك الدايرة مع الماوس
+    document.addEventListener('mousemove', e => {
+      cursor.style.top = `${e.clientY}px`;
+      cursor.style.left = `${e.clientX}px`;
+    });
+
+    // تكبير الدايرة وكتابة more عند المرور على العناصر المحددة
+    targets.forEach(target => {
+      target.addEventListener('mouseenter', () => {
+        cursor.style.width = "70px";
+        cursor.style.height = "70px";
+        cursor.textContent = "more";
+      });
+
+      target.addEventListener('mouseleave', () => {
+        cursor.style.width = "30px";
+        cursor.style.height = "30px";
+        cursor.textContent = "";
+      });
+    });
+  </script>
+</body>
+</html>
